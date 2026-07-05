@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Harian Pelaksanaan Pembelajaran</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            text-transform: uppercase;
+            color: #111;
+            margin-bottom: 5px;
+        }
+        
+        /* Area Input Formulir */
+        .input-section {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+        .highlight-select {
+            border: 2px solid #007bff !important;
+            background-color: #e6f2ff;
+            font-weight: bold;
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        
+        /* Area Cetak Jurnal */
+        .print-area {
+            background: white;
+            padding: 10px;
+        }
+        .identity-output {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .identity-item {
+            display: flex;
+        }
+        .identity-item span:first-child {
+            width: 130px;
+            font-weight: bold;
+        }
+
+        /* Desain Tabel */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 25px;
+        }
+        table, th, td {
+            border: 1px solid #111;
+        }
+        th {
+            background-color: #f2f2f2;
+            padding: 10px;
+            font-size: 13px;
+            text-align: center;
+        }
+        td {
+            padding: 10px;
+            font-size: 13px;
+            vertical-align: top;
+            white-space: pre-line;
+        }
+        
+        /* Tombol */
+        .btn-container {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-update { background-color: #ff9800; color: white; display: none; }
+        .btn-print { background-color: #007bff; color: white; }
+        .btn-clear { background-color: #dc3545; color: white; }
+        .btn-edit { background-color: #ff9800; color: white; padding: 3px 8px; font-size: 11px; border-radius: 3px; margin-bottom: 3px;}
+        .btn-delete { background-color: #e74c3c; color: white; padding: 3px 8px; font-size: 11px; border-radius: 3px;}
+
+        /* Bagian Tanda Tangan */
+        .ttd-container {
+            margin-top: 40px;
+            float: right;
+            text-align: left;
+            width: 280px;
+            font-size: 14px;
+        }
+        .space-ttd { height: 70px; }
+
+        /* Pengaturan Cetak PDF */
+        @media print {
+            body { background: #fff; margin: 0; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .input-section, .btn-container, .action-col { display: none !important; }
+            th { background-color: #eaeded !important; -webkit-print-color-adjust: exact; }
+            .print-area { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="input-section">
+        <h4 style="margin-top:0; color:#007bff; text-transform: uppercase;">FORM INPUT DATA JURNAL PER KELAS</h4>
+        <div class="form-grid">
+            
+            <div class="form-group">
+                <label style="color: #0056b3;">Pilih / Ganti Kelas Aktif Anda:</label>
+                <select id="inKelas" class="highlight-select" onchange="gantiSesiKelas()">
+                    <optgroup label="Kelas VII">
+                        <option value="VII A">Kelas VII A</option>
+                        <option value="VII B">Kelas VII B</option>
+                        <option value="VII C">Kelas VII C</option>
+                        <option value="VII D">Kelas VII D</option>
+                    </optgroup>
+                    <optgroup label="Kelas VIII">
+                        <option value="VIII A" selected>Kelas VIII A</option>
+                        <option value="VIII B">Kelas VIII B</option>
+                        <option value="VIII C">Kelas VIII C</option>
+                        <option value="VIII D">Kelas VIII D</option>
+                    </optgroup>
+                    <optgroup label="Kelas IX">
+                        <option value="IX A">Kelas IX A</option>
+                        <option value="IX B">Kelas IX B</option>
+                        <option value="IX C">Kelas IX C</option>
+                        <option value="IX D">Kelas IX D</option>
+                    </optgroup>
+                    <optgroup label="Lainnya">
+                        <option value="Kustom">-- Tulis Kelas Lain --</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="form-group" id="groupKelasKustom" style="display:none;">
+                <label>Tulis Nama Kelas Baru</label>
+                <input type="text" id="inKelasKustom" placeholder="Misal: VII E / X MIPA" oninput="gantiSesiKelasKustom()">
+            </div>
+            
+            <div class="full-width"><hr style="border:0; border-top:1px solid #ddd; margin:5px 0;"></div>
+
+            <div class="form-group"><label>Nama Sekolah</label><input type="text" id="inSekolah" oninput="simpanIdentitasUmum()"></div>
+            <div class="form-group"><label>Mata Pelajaran</label><input type="text" id="inMapel" oninput="simpanIdentitasUmum()"></div>
+            <div class="form-group"><label>Nama Guru</label><input type="text" id="inGuru" oninput="simpanIdentitasUmum()"></div>
+            <div class="form-group"><label>NIP Guru</label><input type="text" id="inNip" oninput="simpanIdentitasUmum()"></div>
+            <div class="form-group"><label>Semester</label><input type="text" id="inSemester" oninput="simpanIdentitasUmum()" placeholder="Contoh: Ganjil / 1"></div>
+            <div class="form-group"><label>Tahun Ajaran</label><input type="text" id="inTA" oninput="simpanIdentitasUmum()" placeholder="Contoh: 2026/2027"></div>
+            <div class="form-group full-width"><label>Tempat, Tanggal Cetak Jurnal</label><input type="text" id="inTtdKota" oninput="simpanIdentitasUmum()" placeholder="Contoh: Jakarta, 6 Juli 2026"></div>
+            
+            <div class="full-width"><hr style="border:0; border-top:1px solid #ddd; margin:10px 0;"></div>
+            
+            <h5 class="full-width" style="margin:0; color:#28a745; text-transform: uppercase;">Isian Baris Pertemuan (<span id="labelKelasForm" style="text-decoration: underline;">Kelas VIII A</span>)</h5>
+            <div class="form-group"><label>Hari / Tanggal</label><input type="text" id="inTgl" placeholder="Senin, 6 Juli 2026"></div>
+            <div class="form-group"><label>Jam Ke-</label><input type="text" id="inJam" placeholder="1 - 2"></div>
+            <div class="form-group"><label>Waktu</label><input type="text" id="inWaktu" placeholder="07.00 - 08.30"></div>
+            <div class="form-group"><label>Materi / Topik</label><textarea id="inMateri" rows="2"></textarea></div>
+            <div class="form-group full-width"><label>Tujuan Pembelajaran</label><textarea id="inTujuan" rows="2"></textarea></div>
+            <div class="form-group full-width"><label>Aktifitas Deep Learning</label><textarea id="inAktivitas" rows="2"></textarea></div>
+            <div class="form-group full-width"><label>Refleksi Guru</label><textarea id="inRefleksi" rows="2"></textarea></div>
+        </div>
+        
+        <div class="btn-container">
+            <button class="btn-add" id="btnTambah" onclick="tambahDataTabel()">+ Masukkan ke Tabel</button>
+            <button class="btn-update" id="btnUpdate" onclick="simpanHasilEdit()">💾 Simpan Perubahan</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan Ke PDF</button>
+            <button class="btn-clear" onclick="hapusSemuaDataKelasAktif()">⚠️ Kosongkan Jurnal Kelas Ini</button>
+        </div>
+    </div>
+
+    <hr style="border: 1px dashed #ccc; margin: 40px 0;" class="input-section">
+
+    <div class="print-area">
+        <h2>JURNAL HARIAN PELAKSANAAN PEMBELAJARAN</h2>
+        <br>
+        
+        <div class="identity-output">
+            <div>
+                <div class="identity-item"><span>Nama Sekolah</span><span>: <span id="outSekolah">-</span></span></div>
+                <div class="identity-item"><span>Mata Pelajaran</span><span>: <span id="outMapel">-</span></span></div>
+                <div class="identity-item"><span>Nama Guru</span><span>: <span id="outGuru">-</span></span></div>
+            </div>
+            <div>
+                <div class="identity-item"><span>Kelas/Semester</span><span>: <span id="outKelas">-</span> / <span id="outSemester">-</span></span></div>
+                <div class="identity-item"><span>Tahun Ajaran</span><span>: <span id="outTA">-</span></span></div>
+            </div>
+        </div>
+
+        <table id="tabelJurnal">
+            <thead>
+                <tr>
+                    <th width="3%">No</th>
+                    <th width="14%">Hari/Tanggal</th>
+                    <th width="7%">Jam Ke-</th>
+                    <th width="10%">Waktu</th>
+                    <th width="17%">Materi/Topik</th>
+                    <th width="17%">Tujuan Pembelajaran</th>
+                    <th width="17%">Aktifitas Deep Learning</th>
+                    <th width="11%">Refleksi Guru</th>
+                    <th class="action-col" width="4%">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="badanTabel">
+                </tbody>
+        </table>
+
+        <div class="ttd-container">
+            <p id="outTtdKota">Nama Tempat, Tanggal Bulan Tahun</p>
+            <p style="margin: 5px 0 0 0;">Guru Mata Pelajaran,</p>
+            <div class="space-ttd"></div>
+            <p style="margin: 0; font-weight: bold; text-decoration: underline;" id="outNamaGuru">Nama Guru</p>
+            <p style="margin: 0;">NIP. <span id="outNip">-</span></p>
+        </div>
+        <div style="clear: both;"></div>
+    </div>
+
+</div>
+
+<script>
+    let kelasAktif = "VIII A";
+    let dataJurnalKelas = [];
+    let indexSedangDiedit = null; // Menyimpan indeks baris yang sedang diedit
+
+    const daftarKelasBawaan = [
+        "VII A", "VII B", "VII C", "VII D",
+        "VIII A", "VIII B", "VIII C", "VIII D",
+        "IX A", "IX B", "IX C", "IX D"
+    ];
+
+    window.onload = function() {
+        muatIdentitasUmum();
+        
+        let kelasTerakhir = localStorage.getItem('terakhirKelasAktif') || "VIII A";
+        
+        if (daftarKelasBawaan.includes(kelasTerakhir)) {
+            document.getElementById('inKelas').value = kelasTerakhir;
+            document.getElementById('groupKelasKustom').style.display = 'none';
+        } else {
+            document.getElementById('inKelas').value = "Kustom";
+            document.getElementById('groupKelasKustom').style.display = 'flex';
+            document.getElementById('inKelasKustom').value = kelasTerakhir;
+        }
+        
+        kelasAktif = kelasTerakhir;
+        muatDataJurnalPerKelas();
+    }
+
+    function simpanIdentitasUmum() {
+        const profil = {
+            sekolah: document.getElementById('inSekolah').value,
+            mapel: document.getElementById('inMapel').value,
+            guru: document.getElementById('inGuru').value,
+            nip: document.getElementById('inNip').value,
+            semester: document.getElementById('inSemester').value,
+            ta: document.getElementById('inTA').value,
+            kota: document.getElementById('inTtdKota').value
+        };
+        localStorage.setItem('profilGuruJurnal', JSON.stringify(profil));
+        tampilkanIdentitasKeKertas(profil);
+    }
+
+    function muatIdentitasUmum() {
+        const profil = JSON.parse(localStorage.getItem('profilGuruJurnal'));
+        if (profil) {
+            document.getElementById('inSekolah').value = profil.sekolah || '';
+            document.getElementById('inMapel').value = profil.mapel || '';
+            document.getElementById('inGuru').value = profil.guru || '';
+            document.getElementById('inNip').value = profil.nip || '';
+            document.getElementById('inSemester').value = profil.semester || '';
+            document.getElementById('inTA').value = profil.ta || '';
+            document.getElementById('inTtdKota').value = profil.kota || '';
+            tampilkanIdentitasKeKertas(profil);
+        } else {
+            const opsi = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const tglHariIni = new Date().toLocaleDateString('id-ID', opsi);
+            document.getElementById('inTtdKota').value = "Nama Kota, " + tglHariIni.replace(/.+,\s/, "");
+            simpanIdentitasUmum();
+        }
+    }
+
+    function tampilkanIdentitasKeKertas(prof) {
+        document.getElementById('outSekolah').innerText = prof.sekolah || '-';
+        document.getElementById('outMapel').innerText = prof.mapel || '-';
+        document.getElementById('outGuru').innerText = prof.guru || '-';
+        document.getElementById('outNamaGuru').innerText = prof.guru || 'Nama Guru';
+        document.getElementById('outNip').innerText = prof.nip || '-';
+        document.getElementById('outSemester').innerText = prof.semester || '-';
+        document.getElementById('outTA').innerText = prof.ta || '-';
+        document.getElementById('outTtdKota').innerText = prof.kota || 'Tempat, Tanggal';
+        document.getElementById('outKelas').innerText = kelasAktif;
+        document.getElementById('labelKelasForm').innerText = "Kelas " + kelasAktif;
+    }
+
+    function gantiSesiKelas() {
+        let select = document.getElementById('inKelas');
+        if(select.value === "Kustom") {
+            document.getElementById('groupKelasKustom').style.display = 'flex';
+            kelasAktif = document.getElementById('inKelasKustom').value || "Kustom";
+        } else {
+            document.getElementById('groupKelasKustom').style.display = 'none';
+            kelasAktif = select.value;
+        }
+        batalEdit();
+        prosesPerubahanKelas();
+    }
+
+    function gantiSesiKelasKustom() {
+        kelasAktif = document.getElementById('inKelasKustom').value || "Kustom";
+        batalEdit();
+        prosesPerubahanKelas();
+    }
+
+    function prosesPerubahanKelas() {
+        localStorage.setItem('terakhirKelasAktif', kelasAktif);
+        document.getElementById('outKelas').innerText = kelasAktif;
+        document.getElementById('labelKelasForm').innerText = "Kelas " + kelasAktif;
+        muatDataJurnalPerKelas();
+    }
+
+    function muatDataJurnalPerKelas() {
+        let keyPenyimpanan = 'dataJurnal_Kelas_' + kelasAktif;
+        dataJurnalKelas = JSON.parse(localStorage.getItem(keyPenyimpanan)) || [];
+        renderTabel();
+    }
+
+    function tambahDataTabel() {
+        const tgl = document.getElementById('inTgl').value;
+        const jam = document.getElementById('inJam').value;
+        const waktu = document.getElementById('inWaktu').value;
+        const materi = document.getElementById('inMateri').value;
+        const tujuan = document.getElementById('inTujuan').value;
+        const aktivitas = document.getElementById('inAktivitas').value;
+        const refleksi = document.getElementById('inRefleksi').value;
+
+        if (!tgl || !materi) {
+            alert('Mohon isi minimal Hari/Tanggal dan Materi terlebih dahulu.');
+            return;
+        }
+
+        const barisBaru = { tgl, jam, waktu, materi, tujuan, aktivitas, refleksi };
+        dataJurnalKelas.push(barisBaru);
+        
+        localStorage.setItem('dataJurnal_Kelas_' + kelasAktif, JSON.stringify(dataJurnalKelas));
+        renderTabel();
+        kosongkanFormPertemuan();
+    }
+
+    function renderTabel() {
+        const badanTabel = document.getElementById('badanTabel');
+        badanTabel.innerHTML = '';
+
+        dataJurnalKelas.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align:center;">${index + 1}</td>
+                <td>${item.tgl}</td>
+                <td style="text-align:center;">${item.jam}</td>
+                <td style="text-align:center;">${item.waktu}</td>
+                <td>${item.materi}</td>
+                <td>${item.tujuan}</td>
+                <td>${item.aktivitas}</td>
+                <td>${item.refleksi}</td>
+                <td class="action-col" style="text-align:center;">
+                    <button class="btn-edit" onclick="mulaiEditBaris(${index})">Edit</button>
+                    <button class="btn-delete" onclick="hapusBaris(${index})">Hapus</button>
+                </td>
+            `;
+            badanTabel.appendChild(tr);
+        });
+    }
+
+    // Fungsi memindahkan data tabel kembali ke form di atas untuk di-edit
+    function mulaiEditBaris(index) {
+        indexSedangDiedit = index;
+        const data = dataJurnalKelas[index];
+
+        document.getElementById('inTgl').value = data.tgl;
+        document.getElementById('inJam').value = data.jam;
+        document.getElementById('inWaktu').value = data.waktu;
+        document.getElementById('inMateri').value = data.materi;
+        document.getElementById('inTujuan').value = data.tujuan;
+        document.getElementById('inAktivitas').value = data.aktivitas;
+        document.getElementById('inRefleksi').value = data.refleksi;
+
+        // Atur tombol aksi formulir
+        document.getElementById('btnTambah').style.display = 'none';
+        document.getElementById('btnUpdate').style.display = 'inline-block';
+        
+        // Scroll otomatis ke atas agar fokus ke form edit
+        document.querySelector('.input-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Fungsi menyimpan data yang barusan di-edit kembali ke database
+    function simpanHasilEdit() {
+        if (indexSedangDiedit === null) return;
+
+        const tgl = document.getElementById('inTgl').value;
+        const materi = document.getElementById('inMateri').value;
+
+        if (!tgl || !materi) {
+            alert('Mohon isi minimal Hari/Tanggal dan Materi.');
+            return;
+        }
+
+        dataJurnalKelas[indexSedangDiedit] = {
+            tgl: tgl,
+            jam: document.getElementById('inJam').value,
+            waktu: document.getElementById('inWaktu').value,
+            materi: materi,
+            tujuan: document.getElementById('inTujuan').value,
+            aktivitas: document.getElementById('inAktivitas').value,
+            refleksi: document.getElementById('inRefleksi').value
+        };
+
+        localStorage.setItem('dataJurnal_Kelas_' + kelasAktif, JSON.stringify(dataJurnalKelas));
+        renderTabel();
+        batalEdit();
+    }
+
+    // Mengembalikan tombol ke fungsi tambah normal
+    function batalEdit() {
+        indexSedangDiedit = null;
+        document.getElementById('btnTambah').style.display = 'inline-block';
+        document.getElementById('btnUpdate').style.display = 'none';
+        kosongkanFormPertemuan();
+    }
+
+    function kosongkanFormPertemuan() {
+        document.getElementById('inTgl').value = '';
+        document.getElementById('inJam').value = '';
+        document.getElementById('inWaktu').value = '';
+        document.getElementById('inMateri').value = '';
+        document.getElementById('inTujuan').value = '';
+        document.getElementById('inAktivitas').value = '';
+        document.getElementById('inRefleksi').value = '';
+    }
+
+    function hapusBaris(index) {
+        if(confirm(`Hapus baris ini di Kelas ${kelasAktif}?`)) {
+            if(indexSedangDiedit === index) batalEdit();
+            dataJurnalKelas.splice(index, 1);
+            localStorage.setItem('dataJurnal_Kelas_' + kelasAktif, JSON.stringify(dataJurnalKelas));
+            renderTabel();
+        }
+    }
+
+    function hapusSemuaDataKelasAktif() {
+        if(confirm(`Apakah Anda yakin ingin menghapus seluruh tabel jurnal KHUSUS Kelas ${kelasAktif}? Data kelas lain tetap aman.`)) {
+            batalEdit();
+            dataJurnalKelas = [];
+            localStorage.removeItem('dataJurnal_Kelas_' + kelasAktif);
+            renderTabel();
+        }
+    }
+</script>
+
+</body>
+</html>
